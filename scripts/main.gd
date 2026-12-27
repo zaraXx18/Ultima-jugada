@@ -72,18 +72,6 @@ func _build_3d_table() -> void:
 	menu_title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	menu_title.modulate = Color(0.45, 1.0, 0.84)
 	add_child(menu_title)
-	var token := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.20
-	sphere.height = 0.40
-	token.mesh = sphere
-	token.position = Vector3(0, 0.16, 0)
-	var token_mat := StandardMaterial3D.new()
-	token_mat.albedo_color = Color(0.24, 0.82, 0.72)
-	token_mat.metallic = 0.55
-	token_mat.roughness = 0.22
-	token.material_override = token_mat
-	add_child(token)
 	item_root = Node3D.new()
 	add_child(item_root)
 	character_opponent = _make_character("RIVAL", Color(0.78, 0.35, 0.42), Vector3(0, 0, -2.25), 0.0)
@@ -292,7 +280,7 @@ func _build_ui() -> void:
 	top_panel.anchor_left = 0.045
 	top_panel.anchor_right = 0.955
 	top_panel.anchor_top = 0.025
-	top_panel.anchor_bottom = 0.18
+	top_panel.anchor_bottom = 0.145
 	top_panel.offset_left = 0
 	top_panel.offset_right = 0
 	top_panel.offset_top = 0
@@ -348,7 +336,7 @@ func _build_ui() -> void:
 	var bottom_panel := PanelContainer.new()
 	bottom_panel.anchor_left = 0.045
 	bottom_panel.anchor_right = 0.955
-	bottom_panel.anchor_top = 0.83
+	bottom_panel.anchor_top = 0.875
 	bottom_panel.anchor_bottom = 0.965
 	bottom_panel.offset_left = 0
 	bottom_panel.offset_right = 0
@@ -361,8 +349,8 @@ func _build_ui() -> void:
 	bottom_style.set_corner_radius_all(18)
 	bottom_style.content_margin_left = 12
 	bottom_style.content_margin_right = 12
-	bottom_style.content_margin_top = 10
-	bottom_style.content_margin_bottom = 10
+	bottom_style.content_margin_top = 6
+	bottom_style.content_margin_bottom = 6
 	bottom_panel.add_theme_stylebox_override("panel", bottom_style)
 	ui.add_child(bottom_panel)
 
@@ -372,12 +360,12 @@ func _build_ui() -> void:
 	bottom_panel.add_child(controls)
 
 	mode_button = Button.new()
-	mode_button.custom_minimum_size.y = 54
+	mode_button.custom_minimum_size.y = 48
 	mode_button.pressed.connect(_start_ai)
 	controls.add_child(mode_button)
 
 	action_button = Button.new()
-	action_button.custom_minimum_size.y = 54
+	action_button.custom_minimum_size.y = 48
 	action_button.pressed.connect(_start_local)
 	controls.add_child(action_button)
 
@@ -401,7 +389,7 @@ func _show_menu() -> void:
 	round_label.hide()
 	log_label.hide()
 	if is_instance_valid(menu_title):
-		menu_title.show()
+		menu_title.hide()
 	mode_button.show()
 	action_button.show()
 	mode_button.text = "▶  JUGAR CONTRA IA"
