@@ -14,6 +14,9 @@ var round_label: Label
 var action_button: Button
 var mode_button: Button
 var log_label: Label
+var character_player: Node3D
+var character_opponent: Node3D
+var idle_time := 0.0
 
 func _ready() -> void:
 	_build_3d_table()
@@ -60,10 +63,70 @@ func _build_3d_table() -> void:
 	token_mat.roughness = 0.22
 	token.material_override = token_mat
 	add_child(token)
+	character_opponent = _make_character("RIVAL", Color(0.78, 0.35, 0.42), Vector3(0, 0, -2.25), 0.0)
+	character_player = _make_character("JUGADOR", Color(0.24, 0.72, 0.88), Vector3(0, 0, 2.25), PI)
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-55, -25, 0)
 	light.light_energy = 1.25
 	add_child(light)
+
+
+func _make_character(character_name: String, outfit_color: Color, position_3d: Vector3, facing: float) -> Node3D:
+	var root := Node3D.new()
+	root.position = position_3d
+	root.rotation.y = facing
+	add_child(root)
+	var outfit := StandardMaterial3D.new()
+	outfit.albedo_color = outfit_color
+	outfit.metallic = 0.18
+	outfit.roughness = 0.62
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.78, 0.58, 0.43)
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.055, 0.07, 0.10)
+	_add_capsule(root, Vector3(0, 1.12, 0), 0.38, 1.15, outfit)
+	_add_sphere(root, Vector3(0, 2.0, 0), 0.34, skin)
+	_add_sphere(root, Vector3(0, 2.08, 0.27), 0.075, dark)
+	_add_capsule(root, Vector3(-0.48, 1.22, 0), 0.13, 0.9, outfit)
+	_add_capsule(root, Vector3(0.48, 1.22, 0), 0.13, 0.9, outfit)
+	_add_capsule(root, Vector3(-0.2, 0.38, 0), 0.16, 0.82, dark)
+	_add_capsule(root, Vector3(0.2, 0.38, 0), 0.16, 0.82, dark)
+	var name_tag := Label3D.new()
+	name_tag.text = character_name
+	name_tag.position = Vector3(0, 2.55, 0)
+	name_tag.font_size = 48
+	name_tag.pixel_size = 0.005
+	name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	name_tag.modulate = outfit_color.lightened(0.35)
+	root.add_child(name_tag)
+	return root
+
+func _add_capsule(parent: Node3D, at: Vector3, radius_value: float, height_value: float, material: Material) -> void:
+	var part := MeshInstance3D.new()
+	var shape := CapsuleMesh.new()
+	shape.radius = radius_value
+	shape.height = height_value
+	part.mesh = shape
+	part.position = at
+	part.material_override = material
+	parent.add_child(part)
+
+func _add_sphere(parent: Node3D, at: Vector3, radius_value: float, material: Material) -> void:
+	var part := MeshInstance3D.new()
+	var shape := SphereMesh.new()
+	shape.radius = radius_value
+	shape.height = radius_value * 2.0
+	part.mesh = shape
+	part.position = at
+	part.material_override = material
+	parent.add_child(part)
+
+func _process(delta: float) -> void:
+	idle_time += delta
+	if is_instance_valid(character_player):
+		character_player.position.y = sin(idle_time * 1.8) * 0.035
+	if is_instance_valid(character_opponent):
+		character_opponent.position.y = sin(idle_time * 1.8 + 1.2) * 0.035
 
 func _build_ui() -> void:
 	ui = Control.new()
