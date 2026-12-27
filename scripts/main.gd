@@ -170,7 +170,10 @@ func _show_item(index: int) -> void:
 		item.mesh = mesh
 	item.position = Vector3(0, 0.28, 0.15)
 	item.material_override = _material(colors[index], 0.45, 0.2)
+	item.scale = Vector3(0.15, 0.15, 0.15)
 	item_root.add_child(item)
+	var appear := create_tween()
+	appear.tween_property(item, "scale", Vector3.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	item_visual = item
 	var tag := Label3D.new()
 	tag.text = ["BATERÍA", "ESCUDO", "CRISTAL", "RELOJ", "NUBE"][index]
@@ -284,61 +287,98 @@ func _build_ui() -> void:
 	ui = Control.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_layer.add_child(ui)
-	var bg := ColorRect.new()
-	bg.color = Color(0.015, 0.022, 0.04, 0.12)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ui.add_child(bg)
-	var layout := VBoxContainer.new()
-	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layout.offset_left = 34
-	layout.offset_top = 36
-	layout.offset_right = -34
-	layout.offset_bottom = -38
-	layout.add_theme_constant_override("separation", 18)
-	ui.add_child(layout)
+
+	var top_panel := PanelContainer.new()
+	top_panel.anchor_left = 0.045
+	top_panel.anchor_right = 0.955
+	top_panel.anchor_top = 0.025
+	top_panel.anchor_bottom = 0.245
+	top_panel.offset_left = 0
+	top_panel.offset_right = 0
+	top_panel.offset_top = 0
+	top_panel.offset_bottom = 0
+	var top_style := StyleBoxFlat.new()
+	top_style.bg_color = Color(0.012, 0.022, 0.035, 0.88)
+	top_style.border_color = Color(0.24, 0.72, 0.68, 0.75)
+	top_style.set_border_width_all(1)
+	top_style.set_corner_radius_all(16)
+	top_style.content_margin_left = 16
+	top_style.content_margin_right = 16
+	top_style.content_margin_top = 10
+	top_style.content_margin_bottom = 10
+	top_panel.add_theme_stylebox_override("panel", top_style)
+	ui.add_child(top_panel)
+
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 3)
+	top_panel.add_child(info)
+
 	var title := Label.new()
 	title.text = "ÚLTIMA JUGADA"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 38)
+	title.add_theme_font_size_override("font_size", 25)
 	title.add_theme_color_override("font_color", Color(0.42, 0.95, 0.83))
-	layout.add_child(title)
-	var subtitle := Label.new()
-	subtitle.text = "TOCÁ · ELEGÍ · JUGÁ"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 15)
-	layout.add_child(subtitle)
-	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 330
-	layout.add_child(spacer)
+	info.add_child(title)
+
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.add_theme_font_size_override("font_size", 23)
-	layout.add_child(status_label)
+	status_label.add_theme_font_size_override("font_size", 19)
+	status_label.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0))
+	info.add_child(status_label)
+
 	energy_label = Label.new()
 	energy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	energy_label.add_theme_font_size_override("font_size", 20)
-	layout.add_child(energy_label)
+	energy_label.add_theme_font_size_override("font_size", 17)
+	energy_label.add_theme_color_override("font_color", Color(0.55, 0.9, 1.0))
+	info.add_child(energy_label)
+
 	round_label = Label.new()
 	round_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	round_label.add_theme_font_size_override("font_size", 16)
-	layout.add_child(round_label)
+	round_label.add_theme_font_size_override("font_size", 13)
+	round_label.add_theme_color_override("font_color", Color(0.68, 0.75, 0.84))
+	info.add_child(round_label)
+
 	log_label = Label.new()
 	log_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	log_label.add_theme_font_size_override("font_size", 16)
-	layout.add_child(log_label)
-	var bottom_spacer := Control.new()
-	bottom_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	layout.add_child(bottom_spacer)
+	log_label.add_theme_font_size_override("font_size", 13)
+	log_label.add_theme_color_override("font_color", Color(0.9, 0.83, 0.66))
+	info.add_child(log_label)
+
+	var bottom_panel := PanelContainer.new()
+	bottom_panel.anchor_left = 0.045
+	bottom_panel.anchor_right = 0.955
+	bottom_panel.anchor_top = 0.79
+	bottom_panel.anchor_bottom = 0.975
+	bottom_panel.offset_left = 0
+	bottom_panel.offset_right = 0
+	bottom_panel.offset_top = 0
+	bottom_panel.offset_bottom = 0
+	var bottom_style := StyleBoxFlat.new()
+	bottom_style.bg_color = Color(0.012, 0.022, 0.035, 0.91)
+	bottom_style.border_color = Color(0.48, 0.31, 0.16, 0.85)
+	bottom_style.set_border_width_all(1)
+	bottom_style.set_corner_radius_all(18)
+	bottom_style.content_margin_left = 12
+	bottom_style.content_margin_right = 12
+	bottom_style.content_margin_top = 10
+	bottom_style.content_margin_bottom = 10
+	bottom_panel.add_theme_stylebox_override("panel", bottom_style)
+	ui.add_child(bottom_panel)
+
+	var controls := VBoxContainer.new()
+	controls.add_theme_constant_override("separation", 8)
+	bottom_panel.add_child(controls)
+
 	mode_button = Button.new()
-	mode_button.custom_minimum_size.y = 64
+	mode_button.custom_minimum_size.y = 54
 	mode_button.pressed.connect(_start_ai)
-	layout.add_child(mode_button)
+	controls.add_child(mode_button)
+
 	action_button = Button.new()
-	action_button.custom_minimum_size.y = 64
+	action_button.custom_minimum_size.y = 54
 	action_button.pressed.connect(_start_local)
-	layout.add_child(action_button)
+	controls.add_child(action_button)
 
 func _style_button(button: Button) -> void:
 	button.add_theme_font_size_override("font_size", 20)
@@ -432,8 +472,10 @@ func _animate_turn(actor: int) -> void:
 	if is_instance_valid(target):
 		var original := target.position
 		var tween := create_tween()
-		tween.tween_property(target, "position:z", original.z + (0.35 if actor == 0 else -0.35), 0.22)
-		tween.tween_property(target, "position:z", original.z, 0.28)
+		tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		var reach := original.z - 0.48 if actor == 0 else original.z - 0.35
+		tween.tween_property(target, "position:z", reach, 0.24)
+		tween.tween_property(target, "position:z", original.z, 0.32)
 
 func _apply_draw(actor: int) -> void:
 	var index := randi_range(0, 4)
