@@ -17,6 +17,9 @@ var log_label: Label
 var character_player: Node3D
 var character_opponent: Node3D
 var idle_time := 0.0
+var shield := [false, false]
+var screen_label: Label3D
+var item_root: Node3D
 
 func _ready() -> void:
 	_build_3d_table()
@@ -38,19 +41,16 @@ func _build_3d_table() -> void:
 	camera.rotation_degrees = Vector3(-28, 0, 0)
 	camera.current = true
 	add_child(camera)
-	var table := MeshInstance3D.new()
-	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 3.4
-	cylinder.bottom_radius = 3.4
-	cylinder.height = 0.35
-	table.mesh = cylinder
-	table.position = Vector3(0, -0.35, 0)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.10, 0.16, 0.22)
-	mat.metallic = 0.35
-	mat.roughness = 0.42
-	table.material_override = mat
-	add_child(table)
+
+	var wood := _material(Color(0.12, 0.075, 0.055), 0.18, 0.3)
+	var edge := _material(Color(0.30, 0.18, 0.11), 0.25, 0.28)
+	_box(self, Vector3(0, -0.30, 0), Vector3(6.6, 0.34, 4.6), edge)
+	_box(self, Vector3(0, -0.10, 0), Vector3(6.35, 0.12, 4.35), wood)
+	for x in [-2.75, 2.75]:
+		for z in [-1.8, 1.8]:
+			_box(self, Vector3(x, -1.05, z), Vector3(0.28, 1.55, 0.28), edge)
+	_box(self, Vector3(0, -0.025, 0), Vector3(5.8, 0.035, 3.8), _material(Color(0.035, 0.11, 0.12), 0.1, 0.5))
+	_build_table_screen()
 	var token := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.48
@@ -63,6 +63,8 @@ func _build_3d_table() -> void:
 	token_mat.roughness = 0.22
 	token.material_override = token_mat
 	add_child(token)
+	item_root = Node3D.new()
+	add_child(item_root)
 	character_opponent = _make_character("RIVAL", Color(0.78, 0.35, 0.42), Vector3(0, 0, -2.25), 0.0)
 	character_player = _make_character("JUGADOR", Color(0.24, 0.72, 0.88), Vector3(0, 0, 2.25), PI)
 	var light := DirectionalLight3D.new()
@@ -70,6 +72,80 @@ func _build_3d_table() -> void:
 	light.light_energy = 1.25
 	add_child(light)
 
+
+
+func _material(color: Color, metal: float, rough: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.metallic = metal
+	m.roughness = rough
+	return m
+
+func _box(parent: Node3D, at: Vector3, dimensions: Vector3, material: Material) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	part.mesh = mesh
+	part.position = at
+	part.material_override = material
+	parent.add_child(part)
+	return part
+
+func _build_table_screen() -> void:
+	var frame := _material(Color(0.02, 0.03, 0.045), 0.65, 0.22)
+	_box(self, Vector3(0, 1.45, -1.15), Vector3(2.7, 1.25, 0.16), frame)
+	_box(self, Vector3(0, 1.45, -1.055), Vector3(2.48, 1.02, 0.025), _material(Color(0.025, 0.14, 0.16), 0.25, 0.25))
+	_box(self, Vector3(0, 0.62, -1.15), Vector3(0.18, 0.55, 0.18), frame)
+	_box(self, Vector3(0, 0.34, -1.15), Vector3(0.9, 0.08, 0.55), frame)
+	screen_label = Label3D.new()
+	screen_label.position = Vector3(0, 1.48, -1.02)
+	screen_label.font_size = 64
+	screen_label.pixel_size = 0.006
+	screen_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	screen_label.modulate = Color(0.45, 1.0, 0.83)
+	screen_label.text = "ÚLTIMA JUGADA"
+	add_child(screen_label)
+
+func _show_item(index: int) -> void:
+	for child in item_root.get_children():
+		child.queue_free()
+	var colors := [Color(0.25, 0.85, 0.95), Color(0.3, 0.95, 0.6), Color(0.8, 0.55, 1.0), Color(1.0, 0.75, 0.25), Color(0.65, 0.72, 0.82)]
+	var item := MeshInstance3D.new()
+	if index == 0:
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.48, 0.68, 0.22)
+		item.mesh = mesh
+	elif index == 1:
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.38
+		mesh.height = 0.76
+		item.mesh = mesh
+	elif index == 2:
+		var mesh := PrismMesh.new()
+		mesh.size = Vector3(0.65, 0.75, 0.55)
+		item.mesh = mesh
+	elif index == 3:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 0.38
+		mesh.bottom_radius = 0.38
+		mesh.height = 0.18
+		item.mesh = mesh
+	else:
+		var mesh := TorusMesh.new()
+		mesh.inner_radius = 0.2
+		mesh.outer_radius = 0.42
+		item.mesh = mesh
+	item.position = Vector3(0, 0.28, 0.15)
+	item.material_override = _material(colors[index], 0.45, 0.2)
+	item_root.add_child(item)
+	var tag := Label3D.new()
+	tag.text = ["BATERÍA", "ESCUDO", "CRISTAL", "RELOJ", "NUBE"][index]
+	tag.position = Vector3(0, 0.85, 0.15)
+	tag.font_size = 42
+	tag.pixel_size = 0.006
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.modulate = colors[index]
+	item_root.add_child(tag)
 
 func _make_character(character_name: String, outfit_color: Color, position_3d: Vector3, facing: float) -> Node3D:
 	var root := Node3D.new()
@@ -224,6 +300,8 @@ func _start_local() -> void:
 
 func _start_game() -> void:
 	energy = [START_ENERGY, START_ENERGY]
+	shield = [false, false]
+	_show_item(0)
 	current_player = 0
 	round_number = 1
 	game_active = true
@@ -266,12 +344,31 @@ func _take_turn() -> void:
 	action_button.disabled = false
 
 func _apply_draw(actor: int) -> void:
-	if randi_range(0, 99) < 42:
-		energy[actor] = mini(START_ENERGY + 1, energy[actor] + 1)
-		log_label.text = "Jugador %d: ficha de impulso. +1 energía." % (actor + 1)
-	else:
-		energy[actor] = maxi(0, energy[actor] - 1)
-		log_label.text = "Jugador %d: ficha de sombra. -1 energía." % (actor + 1)
+	var index := randi_range(0, 4)
+	_show_item(index)
+	var names := ["BATERÍA", "ESCUDO", "CRISTAL", "RELOJ", "NUBE"]
+	var message := ""
+	match index:
+		0:
+			energy[actor] = mini(5, energy[actor] + 1)
+			message = "Recuperás 1 energía."
+		1:
+			shield[actor] = true
+			message = "Bloquea tu próxima pérdida."
+		2:
+			energy[actor] = mini(5, energy[actor] + 2)
+			message = "Recuperás 2 energías."
+		3:
+			energy[actor] = mini(5, energy[actor] + 1)
+			message = "El reloj te da tiempo: +1 energía."
+		4:
+			if shield[actor]:
+				shield[actor] = false
+				message = "Tu escudo bloqueó la nube."
+			else:
+				energy[actor] = maxi(0, energy[actor] - 1)
+				message = "Perdés 1 energía."
+	log_label.text = "Jugador %d encontró %s. %s" % [actor + 1, names[index], message]
 	round_number += 1
 	if energy[actor] <= 0:
 		game_active = false
@@ -298,6 +395,8 @@ func _update_ui() -> void:
 	status_label.text = "Turno: %s" % ("TUYO" if mode == "ai" and current_player == 0 else ("IA" if mode == "ai" else "JUGADOR %d" % (current_player + 1)))
 	energy_label.text = _energy_text()
 	round_label.text = "Ronda %d  •  Modo: %s" % [round_number, "IA" if mode == "ai" else "LOCAL"]
+	if is_instance_valid(screen_label):
+		screen_label.text = "J1  %d   |   J2  %d\\nRONDA %d" % [energy[0], energy[1], round_number]
 
 func _energy_text() -> String:
 	return "Jugador 1: %d energía     Jugador 2: %d energía" % [energy[0], energy[1]]
