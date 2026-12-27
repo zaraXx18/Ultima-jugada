@@ -45,10 +45,10 @@ func _build_3d_table() -> void:
 	add_child(environment)
 	camera_node = Camera3D.new()
 	camera_node.position = Vector3(0, 7.0, 10.8)
-	camera_node.look_at(Vector3(0, 0.65, 0), Vector3.UP)
 	camera_node.fov = 52
 	camera_node.current = true
 	add_child(camera_node)
+	camera_node.look_at(Vector3(0, 0.65, 0), Vector3.UP)
 
 	var wood := _material(Color(0.12, 0.075, 0.055), 0.18, 0.3)
 	var edge := _material(Color(0.30, 0.18, 0.11), 0.25, 0.28)
