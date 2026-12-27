@@ -16,6 +16,7 @@ var action_button: Button
 var mode_button: Button
 var log_label: Label
 var character_player: Node3D
+var hands_root: Node3D
 var character_opponent: Node3D
 var idle_time := 0.0
 var shield := [false, false]
@@ -44,11 +45,11 @@ func _build_3d_table() -> void:
 	environment.environment = env
 	add_child(environment)
 	camera_node = Camera3D.new()
-	camera_node.position = Vector3(0, 7.0, 10.8)
-	camera_node.fov = 52
+	camera_node.position = Vector3(0, 2.35, 5.25)
+	camera_node.fov = 58
 	camera_node.current = true
 	add_child(camera_node)
-	camera_node.look_at(Vector3(0, 0.65, 0), Vector3.UP)
+	camera_node.look_at(Vector3(0, 1.15, -2.2), Vector3.UP)
 
 	var wood := _material(Color(0.12, 0.075, 0.055), 0.18, 0.3)
 	var edge := _material(Color(0.30, 0.18, 0.11), 0.25, 0.28)
@@ -63,7 +64,6 @@ func _build_3d_table() -> void:
 		_box(self, Vector3(0, 0.065, z), Vector3(5.55, 0.025, 0.045), _material(Color(0.48, 0.29, 0.14), 0.7, 0.25))
 	for x in [-2.65, 2.65]:
 		_box(self, Vector3(x, 0.065, 0), Vector3(0.045, 0.025, 3.35), _material(Color(0.48, 0.29, 0.14), 0.7, 0.25))
-	_build_table_screen()
 	menu_title = Label3D.new()
 	menu_title.text = "ULTIMA JUGADA"
 	menu_title.position = Vector3(0, 3.45, -1.5)
@@ -87,7 +87,7 @@ func _build_3d_table() -> void:
 	item_root = Node3D.new()
 	add_child(item_root)
 	character_opponent = _make_character("RIVAL", Color(0.78, 0.35, 0.42), Vector3(0, 0, -2.25), 0.0)
-	character_player = _make_character("JUGADOR", Color(0.24, 0.72, 0.88), Vector3(0, 0, 2.25), PI)
+	_build_first_person_hands()
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-55, -25, 0)
 	light.light_energy = 1.55
@@ -181,6 +181,41 @@ func _show_item(index: int) -> void:
 	tag.modulate = colors[index]
 	item_root.add_child(tag)
 
+func _build_first_person_hands() -> void:
+	hands_root = Node3D.new()
+	add_child(hands_root)
+	var sleeve_mat := _material(Color(0.035, 0.075, 0.12), 0.12, 0.72)
+	var skin_mat := _material(Color(0.72, 0.49, 0.36), 0.0, 0.82)
+	for side in [-1.0, 1.0]:
+		var forearm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.16
+		arm_mesh.height = 0.92
+		forearm.mesh = arm_mesh
+		forearm.position = Vector3(side * 0.62, 0.23, 1.58)
+		forearm.rotation.x = PI / 2.0
+		forearm.material_override = sleeve_mat
+		hands_root.add_child(forearm)
+		var hand := MeshInstance3D.new()
+		var hand_mesh := SphereMesh.new()
+		hand_mesh.radius = 0.19
+		hand_mesh.height = 0.26
+		hand.mesh = hand_mesh
+		hand.position = Vector3(side * 0.62, 0.30, 1.08)
+		hand.scale = Vector3(1.0, 0.72, 1.25)
+		hand.material_override = skin_mat
+		hands_root.add_child(hand)
+		for finger in range(4):
+			var digit := MeshInstance3D.new()
+			var digit_mesh := CapsuleMesh.new()
+			digit_mesh.radius = 0.045
+			digit_mesh.height = 0.22
+			digit.mesh = digit_mesh
+			digit.position = Vector3(side * 0.62 + (float(finger) - 1.5) * 0.075, 0.28, 0.88)
+			digit.rotation.x = PI / 2.0
+			digit.material_override = skin_mat
+			hands_root.add_child(digit)
+
 func _make_character(character_name: String, outfit_color: Color, position_3d: Vector3, facing: float) -> Node3D:
 	var root := Node3D.new()
 	root.position = position_3d
@@ -236,8 +271,6 @@ func _add_sphere(parent: Node3D, at: Vector3, radius_value: float, material: Mat
 
 func _process(delta: float) -> void:
 	idle_time += delta
-	if is_instance_valid(character_player):
-		character_player.position.y = sin(idle_time * 1.8) * 0.035
 	if is_instance_valid(character_opponent):
 		character_opponent.position.y = sin(idle_time * 1.8 + 1.2) * 0.035
 	if is_instance_valid(item_visual):
@@ -395,7 +428,7 @@ func _take_turn() -> void:
 	action_button.disabled = false
 
 func _animate_turn(actor: int) -> void:
-	var target := character_player if actor == 0 else character_opponent
+	var target := hands_root if actor == 0 else character_opponent
 	if is_instance_valid(target):
 		var original := target.position
 		var tween := create_tween()
