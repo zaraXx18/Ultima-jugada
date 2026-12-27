@@ -74,10 +74,10 @@ func _build_3d_table() -> void:
 	add_child(menu_title)
 	var token := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
-	sphere.radius = 0.48
-	sphere.height = 0.96
+	sphere.radius = 0.20
+	sphere.height = 0.40
 	token.mesh = sphere
-	token.position = Vector3(0, 0.35, 0)
+	token.position = Vector3(0, 0.16, 0)
 	var token_mat := StandardMaterial3D.new()
 	token_mat.albedo_color = Color(0.24, 0.82, 0.72)
 	token_mat.metallic = 0.55
@@ -292,7 +292,7 @@ func _build_ui() -> void:
 	top_panel.anchor_left = 0.045
 	top_panel.anchor_right = 0.955
 	top_panel.anchor_top = 0.025
-	top_panel.anchor_bottom = 0.245
+	top_panel.anchor_bottom = 0.18
 	top_panel.offset_left = 0
 	top_panel.offset_right = 0
 	top_panel.offset_top = 0
@@ -348,8 +348,8 @@ func _build_ui() -> void:
 	var bottom_panel := PanelContainer.new()
 	bottom_panel.anchor_left = 0.045
 	bottom_panel.anchor_right = 0.955
-	bottom_panel.anchor_top = 0.79
-	bottom_panel.anchor_bottom = 0.975
+	bottom_panel.anchor_top = 0.83
+	bottom_panel.anchor_bottom = 0.965
 	bottom_panel.offset_left = 0
 	bottom_panel.offset_right = 0
 	bottom_panel.offset_top = 0
@@ -367,6 +367,7 @@ func _build_ui() -> void:
 	ui.add_child(bottom_panel)
 
 	var controls := VBoxContainer.new()
+	controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	controls.add_theme_constant_override("separation", 8)
 	bottom_panel.add_child(controls)
 
