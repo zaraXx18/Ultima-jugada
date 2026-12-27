@@ -1,0 +1,22 @@
+name: Build web test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  export-web:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export game for browser
+        run: |
+          mkdir -p build
+          godot --headless --path . --editor --quit
+          godot --headless --path . --export-release "Web" build/index.html
+      - name: Upload browser build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultima-jugada-web
+          path: build/
