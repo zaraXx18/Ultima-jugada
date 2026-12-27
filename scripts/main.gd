@@ -8,6 +8,7 @@ var round_number := 1
 var game_active := false
 var busy := false
 var ui: Control
+var ui_layer: CanvasLayer
 var status_label: Label
 var energy_label: Label
 var round_label: Label
@@ -37,12 +38,15 @@ func _build_3d_table() -> void:
 	env.background_color = Color(0.035, 0.045, 0.075)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.62, 0.8)
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 0.65
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ambient_light_sky_contribution = 0.25
 	environment.environment = env
 	add_child(environment)
 	camera_node = Camera3D.new()
-	camera_node.position = Vector3(0, 5.6, 8.5)
-	camera_node.rotation_degrees = Vector3(-28, 0, 0)
+	camera_node.position = Vector3(0, 7.0, 10.8)
+	camera_node.look_at(Vector3(0, 0.65, 0), Vector3.UP)
+	camera_node.fov = 52
 	camera_node.current = true
 	add_child(camera_node)
 
@@ -54,6 +58,11 @@ func _build_3d_table() -> void:
 		for z in [-1.8, 1.8]:
 			_box(self, Vector3(x, -1.05, z), Vector3(0.28, 1.55, 0.28), edge)
 	_box(self, Vector3(0, -0.025, 0), Vector3(5.8, 0.035, 3.8), _material(Color(0.035, 0.11, 0.12), 0.1, 0.5))
+	_box(self, Vector3(0, 0.045, 0), Vector3(5.65, 0.025, 3.65), _material(Color(0.055, 0.065, 0.075), 0.25, 0.42))
+	for z in [-1.65, 1.65]:
+		_box(self, Vector3(0, 0.065, z), Vector3(5.55, 0.025, 0.045), _material(Color(0.48, 0.29, 0.14), 0.7, 0.25))
+	for x in [-2.65, 2.65]:
+		_box(self, Vector3(x, 0.065, 0), Vector3(0.045, 0.025, 3.35), _material(Color(0.48, 0.29, 0.14), 0.7, 0.25))
 	_build_table_screen()
 	menu_title = Label3D.new()
 	menu_title.text = "ULTIMA JUGADA"
@@ -81,8 +90,20 @@ func _build_3d_table() -> void:
 	character_player = _make_character("JUGADOR", Color(0.24, 0.72, 0.88), Vector3(0, 0, 2.25), PI)
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-55, -25, 0)
-	light.light_energy = 1.25
+	light.light_energy = 1.55
 	add_child(light)
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(-3.2, 4.2, 1.0)
+	fill.light_color = Color(0.18, 0.72, 0.82)
+	fill.light_energy = 2.0
+	fill.omni_range = 9.0
+	add_child(fill)
+	var warm := OmniLight3D.new()
+	warm.position = Vector3(3.0, 3.0, -2.0)
+	warm.light_color = Color(1.0, 0.48, 0.22)
+	warm.light_energy = 1.5
+	warm.omni_range = 7.0
+	add_child(warm)
 
 
 
@@ -175,11 +196,14 @@ func _make_character(character_name: String, outfit_color: Color, position_3d: V
 	dark.albedo_color = Color(0.055, 0.07, 0.10)
 	_add_capsule(root, Vector3(0, 1.12, 0), 0.38, 1.15, outfit)
 	_add_sphere(root, Vector3(0, 2.0, 0), 0.34, skin)
+	_add_sphere(root, Vector3(0, 2.18, -0.06), 0.35, dark)
+	_add_sphere(root, Vector3(0, 1.96, 0.29), 0.045, dark)
 	_add_sphere(root, Vector3(0, 2.08, 0.27), 0.075, dark)
 	_add_capsule(root, Vector3(-0.48, 1.22, 0), 0.13, 0.9, outfit)
 	_add_capsule(root, Vector3(0.48, 1.22, 0), 0.13, 0.9, outfit)
 	_add_capsule(root, Vector3(-0.2, 0.38, 0), 0.16, 0.82, dark)
 	_add_capsule(root, Vector3(0.2, 0.38, 0), 0.16, 0.82, dark)
+	_add_box(root, Vector3(0, 1.62, 0.29), Vector3(0.24, 0.06, 0.04), _material(Color(0.78, 0.68, 0.48), 0.7, 0.25))
 	var name_tag := Label3D.new()
 	name_tag.text = character_name
 	name_tag.position = Vector3(0, 2.55, 0)
@@ -221,9 +245,12 @@ func _process(delta: float) -> void:
 		item_visual.position.y = 0.28 + sin(idle_time * 2.2) * 0.06
 
 func _build_ui() -> void:
+	ui_layer = CanvasLayer.new()
+	ui_layer.layer = 10
+	add_child(ui_layer)
 	ui = Control.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(ui)
+	ui_layer.add_child(ui)
 	var bg := ColorRect.new()
 	bg.color = Color(0.015, 0.022, 0.04, 0.12)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
