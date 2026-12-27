@@ -391,6 +391,8 @@ func _return_menu() -> void:
 func _update_ui() -> void:
 	if not game_active:
 		energy_label.text = _energy_text()
+		if is_instance_valid(screen_label):
+			screen_label.text = "J1  %d   |   J2  %d\\nLISTOS" % [energy[0], energy[1]]
 		return
 	status_label.text = "Turno: %s" % ("TUYO" if mode == "ai" and current_player == 0 else ("IA" if mode == "ai" else "JUGADOR %d" % (current_player + 1)))
 	energy_label.text = _energy_text()
