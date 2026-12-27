@@ -25,7 +25,7 @@ func _build_3d_table() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.035, 0.045, 0.075)
-	env.ambient_light_source = Environment.SOURCE_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.62, 0.8)
 	env.ambient_light_energy = 0.8
 	environment.environment = env
