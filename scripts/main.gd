@@ -20,6 +20,10 @@ var idle_time := 0.0
 var shield := [false, false]
 var screen_label: Label3D
 var item_root: Node3D
+var item_visual: Node3D
+var camera_node: Camera3D
+var menu_title: Label3D
+var drag_camera := false
 
 func _ready() -> void:
 	_build_3d_table()
@@ -36,11 +40,11 @@ func _build_3d_table() -> void:
 	env.ambient_light_energy = 0.8
 	environment.environment = env
 	add_child(environment)
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 5.6, 8.5)
-	camera.rotation_degrees = Vector3(-28, 0, 0)
-	camera.current = true
-	add_child(camera)
+	camera_node = Camera3D.new()
+	camera_node.position = Vector3(0, 5.6, 8.5)
+	camera_node.rotation_degrees = Vector3(-28, 0, 0)
+	camera_node.current = true
+	add_child(camera_node)
 
 	var wood := _material(Color(0.12, 0.075, 0.055), 0.18, 0.3)
 	var edge := _material(Color(0.30, 0.18, 0.11), 0.25, 0.28)
@@ -51,6 +55,14 @@ func _build_3d_table() -> void:
 			_box(self, Vector3(x, -1.05, z), Vector3(0.28, 1.55, 0.28), edge)
 	_box(self, Vector3(0, -0.025, 0), Vector3(5.8, 0.035, 3.8), _material(Color(0.035, 0.11, 0.12), 0.1, 0.5))
 	_build_table_screen()
+	menu_title = Label3D.new()
+	menu_title.text = "ULTIMA JUGADA"
+	menu_title.position = Vector3(0, 3.45, -1.5)
+	menu_title.font_size = 112
+	menu_title.pixel_size = 0.0045
+	menu_title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	menu_title.modulate = Color(0.45, 1.0, 0.84)
+	add_child(menu_title)
 	var token := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.48
@@ -138,6 +150,7 @@ func _show_item(index: int) -> void:
 	item.position = Vector3(0, 0.28, 0.15)
 	item.material_override = _material(colors[index], 0.45, 0.2)
 	item_root.add_child(item)
+	item_visual = item
 	var tag := Label3D.new()
 	tag.text = ["BATERÍA", "ESCUDO", "CRISTAL", "RELOJ", "NUBE"][index]
 	tag.position = Vector3(0, 0.85, 0.15)
@@ -203,13 +216,16 @@ func _process(delta: float) -> void:
 		character_player.position.y = sin(idle_time * 1.8) * 0.035
 	if is_instance_valid(character_opponent):
 		character_opponent.position.y = sin(idle_time * 1.8 + 1.2) * 0.035
+	if is_instance_valid(item_visual):
+		item_visual.rotation.y += delta * 0.75
+		item_visual.position.y = 0.28 + sin(idle_time * 2.2) * 0.06
 
 func _build_ui() -> void:
 	ui = Control.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(ui)
 	var bg := ColorRect.new()
-	bg.color = Color(0.015, 0.022, 0.04, 0.82)
+	bg.color = Color(0.015, 0.022, 0.04, 0.12)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(bg)
 	var layout := VBoxContainer.new()
@@ -227,12 +243,12 @@ func _build_ui() -> void:
 	title.add_theme_color_override("font_color", Color(0.42, 0.95, 0.83))
 	layout.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "EL AZAR NO DECIDE TODO"
+	subtitle.text = "TOCÁ · ELEGÍ · JUGÁ"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 15)
 	layout.add_child(subtitle)
 	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 250
+	spacer.custom_minimum_size.y = 330
 	layout.add_child(spacer)
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -279,14 +295,16 @@ func _style_button(button: Button) -> void:
 
 func _show_menu() -> void:
 	game_active = false
-	status_label.text = "Una ficha puede cambiarlo todo."
-	energy_label.text = "3 puntos de energía por jugador"
-	round_label.text = "Elegí cómo querés jugar"
-	log_label.text = "Probá tu estrategia y administrá tu energía."
+	status_label.text = "ELEGÍ TU PARTIDA"
+	energy_label.hide()
+	round_label.hide()
+	log_label.hide()
+	if is_instance_valid(menu_title):
+		menu_title.show()
 	mode_button.show()
 	action_button.show()
-	mode_button.text = "JUGAR CONTRA LA IA"
-	action_button.text = "DOS JUGADORES"
+	mode_button.text = "▶  JUGAR CONTRA IA"
+	action_button.text = "♟  2 JUGADORES"
 	_style_button(mode_button)
 	_style_button(action_button)
 
@@ -306,9 +324,14 @@ func _start_game() -> void:
 	round_number = 1
 	game_active = true
 	busy = false
+	energy_label.show()
+	round_label.show()
+	log_label.show()
+	if is_instance_valid(menu_title):
+		menu_title.hide()
 	mode_button.hide()
 	mode_button.disabled = true
-	action_button.text = "REVELAR FICHA"
+	action_button.text = "✦  REVELAR OBJETO"
 	if action_button.pressed.is_connected(_start_local):
 		action_button.pressed.disconnect(_start_local)
 	if action_button.pressed.is_connected(_start_ai):
@@ -324,6 +347,7 @@ func _take_turn() -> void:
 	busy = true
 	action_button.disabled = true
 	var actor := current_player
+	_animate_turn(actor)
 	_apply_draw(actor)
 	if not game_active:
 		busy = false
@@ -342,6 +366,14 @@ func _take_turn() -> void:
 		_update_ui()
 	busy = false
 	action_button.disabled = false
+
+func _animate_turn(actor: int) -> void:
+	var target := character_player if actor == 0 else character_opponent
+	if is_instance_valid(target):
+		var original := target.position
+		var tween := create_tween()
+		tween.tween_property(target, "position:z", original.z + (0.35 if actor == 0 else -0.35), 0.22)
+		tween.tween_property(target, "position:z", original.z, 0.28)
 
 func _apply_draw(actor: int) -> void:
 	var index := randi_range(0, 4)
@@ -396,9 +428,9 @@ func _update_ui() -> void:
 		return
 	status_label.text = "Turno: %s" % ("TUYO" if mode == "ai" and current_player == 0 else ("IA" if mode == "ai" else "JUGADOR %d" % (current_player + 1)))
 	energy_label.text = _energy_text()
-	round_label.text = "Ronda %d  •  Modo: %s" % [round_number, "IA" if mode == "ai" else "LOCAL"]
+	round_label.text = "RONDA %d  ·  %s" % [round_number, "IA" if mode == "ai" else "LOCAL"]
 	if is_instance_valid(screen_label):
 		screen_label.text = "J1  %d   |   J2  %d\\nRONDA %d" % [energy[0], energy[1], round_number]
 
 func _energy_text() -> String:
-	return "Jugador 1: %d energía     Jugador 2: %d energía" % [energy[0], energy[1]]
+	return "◆ %d     VS     %d ◆" % [energy[0], energy[1]]
