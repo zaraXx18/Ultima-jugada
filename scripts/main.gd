@@ -203,7 +203,7 @@ func _make_character(character_name: String, outfit_color: Color, position_3d: V
 	_add_capsule(root, Vector3(0.48, 1.22, 0), 0.13, 0.9, outfit)
 	_add_capsule(root, Vector3(-0.2, 0.38, 0), 0.16, 0.82, dark)
 	_add_capsule(root, Vector3(0.2, 0.38, 0), 0.16, 0.82, dark)
-	_add_box(root, Vector3(0, 1.62, 0.29), Vector3(0.24, 0.06, 0.04), _material(Color(0.78, 0.68, 0.48), 0.7, 0.25))
+	_box(root, Vector3(0, 1.62, 0.29), Vector3(0.24, 0.06, 0.04), _material(Color(0.78, 0.68, 0.48), 0.7, 0.25))
 	var name_tag := Label3D.new()
 	name_tag.text = character_name
 	name_tag.position = Vector3(0, 2.55, 0)
